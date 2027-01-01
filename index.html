@@ -1,68 +1,84 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ro">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EUR/USD Signal Desk – Demo</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EUR/USD Signal Bot</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--muted:#91a1b9;--line:#25344b;--green:#28c58a;--red:#f16b75;--blue:#6da8ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef4ff;font:15px system-ui,Arial,sans-serif}
-header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font-size:19px;margin:0}small,.muted{color:var(--muted)}main{max-width:1100px;margin:auto;padding:18px;display:grid;gap:14px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.k{font-size:12px;color:var(--muted);margin-bottom:7px}.v{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}
-.chartbox{height:250px;position:relative}canvas{width:100%;height:100%}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.pill{border:1px solid var(--line);padding:6px 10px;border-radius:99px;color:var(--muted);font-size:12px}
-button{border:0;border-radius:10px;padding:12px 16px;font-weight:700;color:white;cursor:pointer;background:#33445f}
-button:disabled{opacity:.45;cursor:not-allowed}.call{background:#087e5a}.put{background:#a83c4c}.neutral{background:#30415c}
-input{width:100%;background:#0b1424;color:white;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:16px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.note{font-size:13px;line-height:1.5;color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}
-.status{color:#f5c66c}.good{color:var(--green)}.bad{color:var(--red)}
-@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}main{padding:12px}.v{font-size:20px}.chartbox{height:210px}}
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:500px;margin:auto}
+h1{text-align:center;color:#39d9a5}
+.card{background:#1d293b;padding:20px;border-radius:14px;margin:15px 0}
+.value{text-align:center;font-size:30px;font-weight:bold}
+button{border:0;border-radius:10px;padding:15px;font-size:17px;font-weight:bold;cursor:pointer}
+.call{background:#16b981;color:white;width:48%}
+.put{background:#ef4444;color:white;width:48%}
+.secondary{background:#334155;color:white;width:100%;margin-top:10px}
+.small{color:#aab8ca;text-align:center;font-size:13px}
+#signal{font-size:25px;text-align:center;font-weight:bold;padding:15px}
 </style>
 </head>
 <body>
-<header><div><h1>EUR/USD Signal Desk</h1><small>Prototip de testare · Pocket Option helper</small></div><span class="pill">DEMO · fără tranzacții reale</span></header>
-<main>
- <section class="grid">
-  <div class="panel"><div class="k">Sold virtual</div><div class="v" id="balance">100,00 €</div></div>
-  <div class="panel"><div class="k">Risc / tranzacție</div><div class="v">1%</div><small id="stake">Miză: 1,00 €</small></div>
-  <div class="panel"><div class="k">Pereche</div><div class="v">EUR/USD</div></div>
-  <div class="panel"><div class="k">Expirare țintă</div><div class="v">15 sec</div></div>
- </section>
- <section class="panel">
-  <div class="row"><div><strong>Preț EUR/USD</strong><div class="note" id="priceNote">Se verifică conexiunea...</div></div><div class="v" id="price">—</div></div>
-  <div class="chartbox"><canvas id="chart" width="1000" height="300"></canvas></div>
-  <div class="row"><span class="pill" id="connection">Verificare server…</span><button class="neutral" id="refresh">Actualizează prețul</button></div>
- </section>
- <section class="grid" style="grid-template-columns:repeat(3,1fr)">
-  <div class="panel"><div class="k">Semnal</div><div class="v status" id="signal">AȘTEAPTĂ</div><small>Semnalele automate sunt dezactivate până avem date suficient de rapide.</small></div>
-  <div class="panel"><div class="k">RSI</div><div class="v">—</div><small>Necesită istoric de lumânări.</small></div>
-  <div class="panel"><div class="k">EMA</div><div class="v">—</div><small>Necesită istoric de lumânări.</small></div>
- </section>
- <section class="panel">
-  <div class="row"><strong>Simulator tranzacție</strong><span class="pill">Doar simulare locală</span></div>
-  <p class="note">Alege CALL sau PUT pentru a înregistra o tranzacție demonstrativă. Rezultatul nu este conectat la Pocket Option și nu reprezintă un semnal de piață.</p>
-  <div class="row"><div style="flex:1;min-width:130px"><div class="k">Miză (€)</div><input id="amount" type="number" min="0.01" step="0.01" value="1.00"></div><div style="flex:1;min-width:130px"><div class="k">Rezultat simulat</div><select id="outcome" style="width:100%;padding:11px;border-radius:9px;background:#0b1424;color:white;border:1px solid var(--line)"><option value="loss">Pierdere</option><option value="win">Câștig (profit 80%)</option></select></div></div>
-  <div class="actions" style="margin-top:12px"><button class="call" id="call">Înregistrează CALL demo</button><button class="put" id="put">Înregistrează PUT demo</button></div>
-  <p class="note" id="simMsg">Miza recomandată calculată la 1% din sold: 1,00 €.</p>
- </section>
- <section class="panel"><strong>Istoric demo</strong><table><thead><tr><th>Ora</th><th>Direcție</th><th>Miză</th><th>Rezultat</th><th>Sold</th></tr></thead><tbody id="history"><tr><td colspan="5" class="muted">Nu există tranzacții demo.</td></tr></tbody></table></section>
- <section class="panel note"><strong>Limitări importante</strong><br>Un preț REST obișnuit nu este un flux de tick-uri la 15 secunde. Planul gratuit poate avea limite de credite, întârzieri sau restricții de acces. Până când confirmăm un flux de date adecvat, aplicația nu va genera CALL/PUT automat. Cheia Twelve Data trebuie păstrată pe server, niciodată introdusă în acest fișier HTML.</section>
-</main>
+<div class="container">
+<h1>EUR/USD SIGNAL BOT</h1>
+<p class="small">Manual trading assistant</p>
+
+<div class="card">
+<p>ACTIVE PAIR</p>
+<div class="value">EUR/USD</div>
+<p class="small">Expiration: 15 seconds</p>
+</div>
+
+<div class="card">
+<p>ACCOUNT BALANCE (€)</p>
+<input id="balance" type="number" value="100" style="padding:12px;width:100%;font-size:18px">
+<p>Risk per trade: 1%</p>
+<div class="value" id="risk">€1.00</div>
+</div>
+
+<div class="card">
+<p style="text-align:center">TRADING SIGNAL</p>
+<div id="signal">WAITING</div>
+<div class="small" id="timer">No active signal</div>
+<button class="secondary" onclick="generate()">GENERATE SIGNAL</button>
+</div>
+
+<div class="card">
+<p>MANUAL TRADE CONFIRMATION</p>
+<button class="call" onclick="confirmTrade('CALL')">CALL</button>
+<button class="put" onclick="confirmTrade('PUT')">PUT</button>
+<p class="small" id="confirmation">No trade confirmed</p>
+</div>
+
+<div class="card">
+<p>HISTORY</p>
+<div id="history">No signals yet</div>
+</div>
+</div>
+
 <script>
-let balance=100, history=[];
-const euro=n=>n.toLocaleString("ro-RO",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
-function update(){document.getElementById("balance").textContent=euro(balance);document.getElementById("stake").textContent="Miză recomandată: "+euro(balance*.01);document.getElementById("simMsg").textContent="Miza recomandată calculată la 1% din sold: "+euro(balance*.01)+".";}
-const canvas=document.getElementById("chart"),ctx=canvas.getContext("2d");
-function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.strokeStyle="#25344b";ctx.lineWidth=1;for(let i=1;i<5;i++){let y=i*60;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1000,y);ctx.stroke();}ctx.fillStyle="#91a1b9";ctx.font="15px system-ui";ctx.fillText("Graficul va apărea după conectarea unei surse de date.",22,145);}
-draw();
-async function quote(){const b=document.getElementById("connection"),p=document.getElementById("price"),n=document.getElementById("priceNote");b.textContent="Se conectează…";try{const r=await fetch("/api/quote");const d=await r.json();if(!r.ok)throw new Error(d.error||"Eroare API");p.textContent=Number(d.price).toFixed(5);n.textContent="Sursă: "+d.source+" · "+new Date(d.receivedAt).toLocaleTimeString("ro-RO");b.textContent="Preț primit";b.className="pill good";}catch(e){b.textContent="Date indisponibile";b.className="pill status";n.textContent=e.message+" Verifică cheia și limitele planului."}}
-async function status(){try{const r=await fetch("/api/status"),d=await r.json();document.getElementById("connection").textContent=d.configured?"Cheie configurată pe server":"Cheia API nu este configurată pe server";}catch{document.getElementById("connection").textContent="Server indisponibil";}}
-function trade(direction){const amount=Number(document.getElementById("amount").value),outcome=document.getElementById("outcome").value;if(!Number.isFinite(amount)||amount<=0||amount>balance){alert("Introdu o miză validă, mai mică sau egală cu soldul.");return;}const delta=outcome==="win"?amount*.8:-amount;balance=Math.max(0,balance+delta);history.unshift({time:new Date().toLocaleTimeString("ro-RO"),direction,amount,result:delta,bal:balance});const body=document.getElementById("history");body.innerHTML=history.map(x=>`<tr><td>${x.time}</td><td>${x.direction}</td><td>${euro(x.amount)}</td><td class="${x.result>=0?"good":"bad"}">${x.result>=0?"+":""}${euro(x.result)}</td><td>${euro(x.bal)}</td></tr>`).join("");update();}
-document.getElementById("call").onclick=()=>trade("CALL");document.getElementById("put").onclick=()=>trade("PUT");document.getElementById("refresh").onclick=quote;
-status();quote();update();
+const balance=document.getElementById("balance");
+balance.addEventListener("input",()=>{
+document.getElementById("risk").textContent=
+"€"+(Math.max(0,Number(balance.value))*0.01).toFixed(2);
+});
+
+function generate(){
+const signal=Math.random()>0.5?"CALL":"PUT";
+document.getElementById("signal").textContent=signal;
+document.getElementById("signal").style.color=
+signal==="CALL"?"#16b981":"#ef4444";
+document.getElementById("timer").textContent=
+"Demo signal – not market analysis";
+document.getElementById("history").textContent=
+new Date().toLocaleTimeString()+" – "+signal;
+}
+
+function confirmTrade(direction){
+document.getElementById("confirmation").textContent=
+"Manual confirmation: "+direction+" – "+new Date().toLocaleTimeString();
+}
 </script>
-</body></html>
+</body>
+</html>
